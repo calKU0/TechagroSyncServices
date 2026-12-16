@@ -120,6 +120,8 @@ They run only when the `TECHAGRO_TEST_SERVER` environment variable holds a SQL S
 
 ## Screenshots
 
+The settings, logs and codes are sample data.
+
 ### Manager - Choosing Service View
 
 ![Manager Service](./Screenshots/service_pick_view.png)
@@ -131,6 +133,10 @@ They run only when the `TECHAGRO_TEST_SERVER` environment variable holds a SQL S
 ### Manager - Settings
 
 ![Manager Settings](./Screenshots/settings_view.png)
+
+### Manager - Import Codes
+
+![Manager Import Codes](./Screenshots/import_codes_view.png)
 
 ## Technologies Used
 
