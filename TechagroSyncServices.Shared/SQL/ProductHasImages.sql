@@ -1,0 +1,12 @@
+CREATE PROCEDURE dbo.ProductHasImages
+(
+    @INDEKS VARCHAR(20)     -- article reference
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT CASE WHEN EXISTS (
+        SELECT 1 FROM [dbo].[ARTYKUL_BLOB] WHERE INDEKS_KATALOGOWY = @INDEKS
+    ) THEN 1 ELSE 0 END AS HasImages;
+END

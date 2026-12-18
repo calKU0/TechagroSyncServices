@@ -38,5 +38,7 @@ namespace TechagroSyncServices.Tests.Unit
         public Task UpsertProductImageAsync(string code, string fileName, byte[] imageData, bool skipWhenExistsImages = false) => Task.FromResult(0);
 
         public Task<List<int>> GetProductsWithoutDescription(int topCount) => Task.FromResult(new List<int>());
+
+        public Task<bool> HasProductImagesAsync(string code) => Task.FromResult(false);
     }
 }

@@ -150,6 +150,7 @@
     <Content Include="SQL\DeleteNotSyncedProducts.sql" />
     <Content Include="SQL\GetProductCodes.sql" />
     <Content Include="SQL\GetProductsWithoutDescription.sql" />
+    <Content Include="SQL\ProductHasImages.sql" />
     <Content Include="SQL\UpdateProductDescription.sql" />
     <Content Include="SQL\UpsertProduct.sql" />
     <Content Include="SQL\UpsertProductImage.sql" />

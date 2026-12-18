@@ -6,6 +6,23 @@ namespace TechagroSyncServices.Shared.Helpers
 {
     public static class DescriptionHelper
     {
+        // Description length limit in WAPRO Mag
+        public const int MaxDescriptionLength = 1000;
+        public const string DescriptionHeader = "<h2>Opis produktu</h2>";
+
+        // Removes inline styling (style, cellpadding, cellspacing) and <br/> tags, the content stays the same
+        public static string RemoveInlineStyles(string html)
+        {
+            if (string.IsNullOrEmpty(html))
+                return html;
+
+            html = html.Replace("\r", "").Replace("\n", "");
+            html = Regex.Replace(html, @"\s(style|cellpadding|cellspacing)\s*=\s*(""[^""]*""|'[^']*')", "", RegexOptions.IgnoreCase);
+            html = Regex.Replace(html, @"<br\s*/?>", "", RegexOptions.IgnoreCase);
+            html = Regex.Replace(html, @"<table[^>]*>\s*</table>", "", RegexOptions.IgnoreCase);
+            return Regex.Replace(html, @"\s{2,}", " ").Trim();
+        }
+
         public static string TruncateHtml(string html, int maxLength)
         {
             if (string.IsNullOrEmpty(html))
@@ -21,9 +38,10 @@ namespace TechagroSyncServices.Shared.Helpers
             int lastLiClose = html.LastIndexOf("</li>", maxLength, StringComparison.OrdinalIgnoreCase);
             int lastPClose = html.LastIndexOf("</p>", maxLength, StringComparison.OrdinalIgnoreCase);
             int lastDivClose = html.LastIndexOf("</div>", maxLength, StringComparison.OrdinalIgnoreCase);
+            int lastTrClose = html.LastIndexOf("</tr>", maxLength, StringComparison.OrdinalIgnoreCase);
 
             // Choose the last valid cutoff point
-            int cutoff = Math.Max(lastLiClose, Math.Max(lastPClose, lastDivClose));
+            int cutoff = Math.Max(Math.Max(lastLiClose, lastPClose), Math.Max(lastDivClose, lastTrClose));
             if (cutoff == -1) cutoff = maxLength;
 
             // Find actual closing tag length
@@ -31,6 +49,7 @@ namespace TechagroSyncServices.Shared.Helpers
             if (cutoff == lastLiClose) tag = "</li>";
             else if (cutoff == lastPClose) tag = "</p>";
             else if (cutoff == lastDivClose) tag = "</div>";
+            else if (cutoff == lastTrClose) tag = "</tr>";
 
             int cutoffLength = tag?.Length ?? 0;
             if (cutoff + cutoffLength > html.Length)

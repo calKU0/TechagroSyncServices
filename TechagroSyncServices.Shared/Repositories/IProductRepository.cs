@@ -22,5 +22,7 @@ namespace TechagroSyncServices.Shared.Repositories
         Task<List<string>> GetProductCodesAsync(IntegrationCompany integrationCompany);
 
         Task<List<int>> GetProductsWithoutDescription(int topCount);
+
+        Task<bool> HasProductImagesAsync(string code);
     }
 }

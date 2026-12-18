@@ -9,5 +9,8 @@ namespace GranitSyncService.Constants
         // Paths
         public const string ImportCodesFilePath = "Import/numery_katalogowe.txt";
         public const string ImportCataloguePath = "Import/Catalogues";
+        public const string ImportProductDetailsFilePath = "Import/opisy_granit.csv";
+        public const string ImportImagesPath = "Import/Images";
+        public const string ImportDrawingsPath = "Import/Drawings";
     }
 }

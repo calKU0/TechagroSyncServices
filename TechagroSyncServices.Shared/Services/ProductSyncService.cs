@@ -180,10 +180,10 @@ namespace TechagroApiSync.Shared.Services
                 return null;
 
             var opisBuilder = new StringBuilder();
-            opisBuilder.Append("<h2>Opis produktu</h2>");
+            opisBuilder.Append(DescriptionHelper.DescriptionHeader);
             opisBuilder.Append(product.Description);
 
-            return DescriptionHelper.TruncateHtml(opisBuilder.ToString(), 1000);
+            return DescriptionHelper.TruncateHtml(opisBuilder.ToString(), DescriptionHelper.MaxDescriptionLength);
         }
 
         private async Task SyncImagesAsync(ProductDto product)
@@ -192,6 +192,10 @@ namespace TechagroApiSync.Shared.Services
             {
                 if (product.Images != null && product.Images.Any())
                 {
+                    // Images from disk are saved only when the product has none in the database
+                    if (product.SkipImagesWhenExists && await _productRepo.HasProductImagesAsync(product.Code))
+                        return;
+
                     foreach (var img in product.Images)
                     {
                         // Ensure we have image bytes

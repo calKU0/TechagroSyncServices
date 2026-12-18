@@ -18,6 +18,7 @@ namespace GranitSyncService
     {
         // Services
         private readonly SyncService _syncService;
+        private readonly ProductDetailsService _productDetailsService;
         private readonly IProductSyncService _productSyncService;
 
         public GranitSyncService()
@@ -32,6 +33,7 @@ namespace GranitSyncService
             _productSyncService = new ProductSyncService(productRepository);
             var granitApiClient = new GranitApiClient(apiSettings);
             _syncService = new SyncService(granitApiClient, apiSettings);
+            _productDetailsService = new ProductDetailsService();
 
             InitializeComponent();
         }
@@ -54,12 +56,24 @@ namespace GranitSyncService
 
             // 2. Getting info about products
             var fetchResult = await _syncService.FetchProductStockAndPrices(allowedCodes);
-            var products = fetchResult.Items.Select(p => BuildHelper.BuildProductDto(p, defaultMargin, marginRanges)).ToList();
 
-            // 3. Delete products not in the current import list or no longer returned by API
+            // 3. Descriptive data (name, description, category, weight) and images from local files
+            var baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
+            var details = _productDetailsService.ReadProductDetails(Path.Combine(baseDirectory, ServiceConstants.ImportProductDetailsFilePath), allowedCodes);
+            var imagesIndex = ImageHelper.BuildIndex(Path.Combine(baseDirectory, ServiceConstants.ImportImagesPath));
+            var drawingsIndex = ImageHelper.BuildIndex(Path.Combine(baseDirectory, ServiceConstants.ImportDrawingsPath));
+
+            var products = fetchResult.Items.Select(p =>
+            {
+                details.TryGetValue(p.ItemCode, out var productDetails);
+                var images = ImageHelper.FindProductImages(p.ItemCode, productDetails?.Image, imagesIndex, drawingsIndex);
+                return BuildHelper.BuildProductDto(p, productDetails, images, defaultMargin, marginRanges);
+            }).ToList();
+
+            // 4. Delete products not in the current import list or no longer returned by API
             await _productSyncService.DeleteNotSyncedProducts(ServiceConstants.Company, allowedCodes, products.Select(p => p.Code), fetchResult.IsComplete);
 
-            // 4. Sync current products
+            // 5. Sync current products
             await _productSyncService.SyncToDatabaseAsync(products);
         }
     }

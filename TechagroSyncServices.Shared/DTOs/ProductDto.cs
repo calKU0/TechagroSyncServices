@@ -27,6 +27,7 @@ namespace TechagroSyncServices.Shared.DTOs
         public IntegrationCompany IntegrationCompany { get; set; }
         public string Description { get; set; }
         public List<ImageDto> Images { get; set; } = new List<ImageDto>();
+        public bool SkipImagesWhenExists { get; set; } = false;
 
         // Suppliers without product data (e.g. Kramp, Granit, HiFi) send the code as name.
         // Such name is used only for new products and never overwrites a name filled in manually.

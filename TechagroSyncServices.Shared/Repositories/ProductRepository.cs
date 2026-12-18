@@ -223,6 +223,21 @@ namespace TechagroSyncServices.Shared.Repositories
             return codes;
         }
 
+        public async Task<bool> HasProductImagesAsync(string code)
+        {
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+                using (var cmd = new SqlCommand("dbo.ProductHasImages", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add("@INDEKS", SqlDbType.VarChar, 20).Value = code ?? (object)DBNull.Value;
+                    var result = await cmd.ExecuteScalarAsync();
+                    return Convert.ToInt32(result) == 1;
+                }
+            }
+        }
+
         public async Task<int> DeleteNotSyncedProducts(IntegrationCompany integrationCompany, List<string> codes)
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))
